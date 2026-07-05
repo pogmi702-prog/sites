@@ -1,11 +1,365 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Привет, мир!</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flora — цветы как созвездия</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --color-void:#000000;
+ --color-bone-white:#ffffff;
+ --color-ash-gray:#9a9a9a;
+ --color-silver-mist:#bdbdbd;
+ --color-electric-iris:#8052ff;
+ --color-saffron-spark:#ffb829;
+ --color-deep-verdant:#15846e;
+ --font-main:'Inter',ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+ --page-max:1280px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ background:var(--color-void);
+ color:var(--color-bone-white);
+ font-family:var(--font-main);
+ font-weight:200;
+ font-size:18px;
+ line-height:1.5;
+ overflow-x:hidden;
+}
+a{color:var(--color-saffron-spark);text-decoration:none}
+.wrap{max-width:var(--page-max);margin:0 auto;padding:0 36px}
+
+/* ---------- ambient particle field ---------- */
+#ambient{position:fixed;inset:0;z-index:0;pointer-events:none}
+main,nav,footer{position:relative;z-index:1}
+
+/* ---------- nav ---------- */
+nav{padding:30px 0}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.logo{display:flex;align-items:center;gap:12px;color:var(--color-bone-white);font-size:14px;font-weight:600;letter-spacing:.35px}
+.logo svg{display:block}
+.nav-links{display:flex;gap:30px;list-style:none}
+.nav-links a{
+ font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.35px;
+ color:var(--color-ash-gray);transition:color .2s;
+}
+.nav-links a:hover,.nav-links a:focus-visible{color:var(--color-bone-white)}
+.btn{
+ display:inline-block;background:var(--color-electric-iris);color:#fff;
+ font-family:var(--font-main);font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.35px;
+ border:none;border-radius:22.5px;padding:14.4px 24px;cursor:pointer;transition:transform .2s,opacity .2s;
+}
+.btn:hover{opacity:.9;transform:translateY(-1px)}
+a:focus-visible,.btn:focus-visible{outline:2px solid var(--color-saffron-spark);outline-offset:3px}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:60px;padding:96px 0 120px;min-height:80vh}
+.eyebrow{
+ font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.35px;
+ color:var(--color-saffron-spark);margin-bottom:24px;display:block;
+}
+h1{
+ font-size:clamp(48px,8vw,113px);font-weight:400;line-height:1.1;
+ letter-spacing:-0.04em;margin-bottom:36px;
+}
+.hero p{max-width:480px;color:var(--color-bone-white);margin-bottom:36px}
+.hero-visual{position:relative;min-height:420px}
+#bloom{width:100%;height:100%;display:block}
+
+/* ---------- sections ---------- */
+section{padding:60px 0 120px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.split.reverse .text{order:2}
+.split.reverse .visual{order:1}
+h2{
+ font-size:clamp(36px,5vw,78px);font-weight:400;line-height:1.1;
+ letter-spacing:-0.04em;margin-bottom:30px;
+}
+.text p{max-width:520px;color:var(--color-silver-mist);margin-bottom:18px}
+.mini-bloom{width:100%;height:360px;display:block}
+
+/* ---------- flower "cards" (no cards — floating blocks) ---------- */
+.flowers{display:grid;grid-template-columns:repeat(3,1fr);gap:60px;margin-top:60px}
+.flower{display:flex;flex-direction:column;gap:12px}
+.flower .swatch{border-radius:24px;height:220px;width:100%;display:block}
+.flower .role{font-size:12px;font-weight:400;text-transform:uppercase;letter-spacing:.35px;color:var(--color-electric-iris)}
+.flower .name{font-size:27px;font-weight:400;line-height:1;color:var(--color-bone-white)}
+.flower .desc{font-size:15px;font-weight:200;color:var(--color-ash-gray)}
+
+/* ---------- CTA ---------- */
+.cta{text-align:left;padding:120px 0}
+.cta p{max-width:480px;color:var(--color-silver-mist);margin-bottom:36px}
+
+/* ---------- footer ---------- */
+footer{padding:60px 0;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer span{font-size:12px;color:var(--color-ash-gray)}
+footer a{font-size:12px;color:var(--color-ash-gray)}
+footer a:hover{color:var(--color-bone-white)}
+
+/* ---------- responsive ---------- */
+@media(max-width:900px){
+ .hero,.split{grid-template-columns:1fr}
+ .split.reverse .text{order:1}
+ .split.reverse .visual{order:2}
+ .flowers{grid-template-columns:1fr}
+ .hero{padding:60px 0}
+ .nav-links{display:none}
+ .hero-visual{min-height:320px}
+}
+@media(prefers-reduced-motion:reduce){
+ *{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body>
-  <h1>Привет, мир!</h1>
+
+<canvas id="ambient" aria-hidden="true"></canvas>
+
+<nav class="wrap">
+ <div class="nav-inner">
+ <a class="logo" href="#" aria-label="Flora — на главную">
+ <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+ <defs><linearGradient id="lg" x1="0" y1="0" x2="22" y2="22">
+ <stop offset="0" stop-color="#8052ff"/><stop offset="1" stop-color="#15846e"/>
+ </linearGradient></defs>
+ <path d="M11 1 L21 20 L1 20 Z" fill="url(#lg)"/>
+ </svg>
+ Flora
+ </a>
+ <ul class="nav-links">
+ <li><a href="#">Каталог</a></li>
+ <li><a href="#">О нас</a></li>
+ <li><a href="#">Доставка</a></li>
+ <li><a href="#">Контакты</a></li>
+ </ul>
+ <a href="#" class="btn">Заказать</a>
+ </div>
+</nav>
+
+<main>
+ <section class="hero">
+   <div class="wrap">
+     <div>
+       <span class="eyebrow">Добро пожаловать</span>
+       <h1>Flora — цветы как созвездия</h1>
+       <p>Мы создаём букеты, которые рассказывают истории. Каждый цветок — это星, а каждая композиция — целая галактика эмоций.</p>
+       <a href="#" class="btn">Посмотреть коллекцию</a>
+     </div>
+     <div class="hero-visual">
+       <canvas id="bloom"></canvas>
+     </div>
+   </div>
+ </section>
+
+ <section>
+   <div class="wrap split">
+     <div class="text">
+       <h2>Наша philosophy</h2>
+       <p>Мы верим, что цветы способны менять настроение, даря радость и уют в каждый дом. Наши флористы — художники, которые работают с живыми красками природы.</p>
+       <p>Каждый букет собирается вручную, с учётом сезонности и индивидуальных пожеланий клиента.</p>
+     </div>
+     <div class="visual">
+       <canvas class="mini-bloom" data-palette="iris"></canvas>
+     </div>
+   </div>
+ </section>
+
+ <section>
+   <div class="wrap split reverse">
+     <div class="visual">
+       <canvas class="mini-bloom" data-palette="amber"></canvas>
+     </div>
+     <div class="text">
+       <h2>Сезонные коллекции</h2>
+       <p>Весной мы предлагаем нежные пастельные тона, летом — яркие и сочные композиции, осенью — глубокие бархатные оттенки, зимой — минимум цвета и максимум текстуры.</p>
+       <p>Следите за нашими новинками в инстаграме и будьте первыми, кто увидит новые ароматические сочетания.</p>
+     </div>
+   </div>
+ </section>
+
+ <section>
+   <h2 class="wrap">Наши бестселлеры</h2>
+   <div class="wrap flowers">
+     <div class="flower">
+       <canvas class="swatch" data-palette="iris"></canvas>
+       <span class="role">Бестселлер</span>
+       <h3 class="name">Ночной космос</h3>
+       <p class="desc">Глубокие фиолетовые и синие оттенки с серебристыми акцентами, reminiscent of a midnight sky.</p>
+     </div>
+     <div class="flower">
+       <canvas class="swatch" data-palette="amber"></canvas>
+       <span class="role">Бестселлер</span>
+       <h3 class="name">Солнечный луч</h3>
+       <p class="desc">Яркие жёлтые и оранжевые тона, которые напоминают тёплое утреннее солнце.</p>
+     </div>
+     <div class="flower">
+       <canvas class="swatch" data-palette="verdant"></canvas>
+       <span class="role">Бестселлер</span>
+       <h3 class="name">Зелёный шепот</h3>
+       <p class="desc">Нежные зелёные и белые оттенки, создающие ощущение свежести и спокойствия.</p>
+     </div>
+   </div>
+ </section>
+
+ <section class="cta">
+   <div class="wrap">
+     <p>Готовы добавить немного звёздного света в ваш дом? Свяжитесь с нами, и мы создадим идеальный букет специально для вас.</p>
+     <a href="#" class="btn">Связаться с нами</a>
+   </div>
+ </section>
+</main>
+
+<footer>
+ <div class="wrap">
+   <span>© 2026 Flora. Все права защищены.</span>
+   <a href="#">Политика конфиденциальности</a>
+   <a href="#">Условия использования</a>
+ </div>
+</footer>
+
+<script>
+/* ============ procedural flowers & ambient ============ */
+const PALETTE = [
+ '#8052ff', // electric iris
+ '#ffb829', // saffron spark
+ '#15846e', // deep verdant
+ '#ffffff', // bone white
+ '#9a9a9a', // ash gray
+ '#bdbdbd' // silver mist
+];
+function fitCanvas(cv){
+ const dpr = window.devicePixelRatio || 1;
+ const rect = cv.getBoundingClientRect();
+ cv.width = rect.width * dpr;
+ cv.height = rect.height * dpr;
+ cv.style.width = rect.width + 'px';
+ cv.style.height = rect.height + 'px';
+ return {w:cv.width/dpr, h:cv.height/dpr};
+}
+function tri(ctx,x,y,s,rot,color,alpha){
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.rotate(rot);
+ ctx.scale(s,s);
+ ctx.beginPath();
+ ctx.moveTo(0,-1);
+ ctx.lineTo(Math.sqrt(3)/2,0.5);
+ ctx.lineTo(-Math.sqrt(3)/2,0.5);
+ ctx.closePath();
+ ctx.fillStyle = color;
+ ctx.globalAlpha = alpha;
+ ctx.fill();
+ ctx.restore();
+}
+let reduced = false;
+if(/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)){
+ reduced = true;
+}
+function buildSwatch(){
+ document.querySelectorAll('.swatch').forEach(cv=>{
+   const tint = {iris:'#8052ff', amber:'#ffb829', verdant:'#15846e'}[cv.dataset.palette]||'#8052ff';
+   function draw(){
+     const {w:W,h:H}=fitCanvas(cv);
+     const ctx=cv.getContext('2d');
+     ctx.clearRect(0,0,W,H);
+     for(let i=0;i<220;i++){
+       const x=Math.random()*W, y=Math.random()*H;
+       const ccolor = Math.random()<0.7 ? tint : PALETTE[(Math.random()*PALETTE.length)|0];
+       tri(ctx,x,y,1.5+Math.random()*2.5,Math.random()*6.28,ccolor,0.25+Math.random()*0.6);
+     }
+   }
+   draw();
+   addEventListener('resize',draw);
+ });
+}
+function buildBloom(){
+ const cv=document.getElementById('bloom');
+ let W,H,parts=[];
+ function build(){
+   ({w:W,h:H}=fitCanvas(cv));
+   parts=[];
+   const N = Math.floor(W*H/12000);
+   for(let i=0;i<N;i++){
+     parts.push({bx:Math.random()*W,by:Math.random()*H,s:1.5+Math.random()*2,
+                 c:PALETTE[(Math.random()*PALETTE.length)|0],ph:Math.random()*6.28,
+                 sp:0.3+Math.random()*0.6,rot:Math.random()*6.28,al:0.3+Math.random()*0.6});
+   }
+ }
+ function draw(t){
+   const ctx=cv.getContext('2d');
+   ctx.clearRect(0,0,W,H);
+   for(const p of parts){
+     const dx=reduced?0:Math.sin(t*0.001*p.sp+p.ph)*2.5;
+     const dy=reduced?0:Math.cos(t*0.0011*p.sp+p.ph)*2.5;
+     tri(ctx,p.bx+dx,p.by+dy,p.s,p.rot,p.c,p.al);
+   }
+   if(!reduced) requestAnimationFrame(draw);
+ }
+ build();
+ reduced ? draw(0) : requestAnimationFrame(draw);
+ addEventListener('resize',()=>{build(); if(reduced) draw(0);});
+}
+function buildMini(canvasEl){
+ let W,H,parts=[];
+ function build(){
+   ({w:W,h:H}=fitCanvas(canvasEl));
+   parts=[];
+   const N = Math.floor(W*H/26000);
+   for(let i=0;i<N;i++){
+     parts.push({bx:Math.random()*W,by:Math.random()*H,s:1+Math.random()*2,
+                 c:PALETTE[(Math.random()*PALETTE.length)|0],ph:Math.random()*6.28,
+                 sp:0.2+Math.random()*0.4,rot:Math.random()*6.28,al:0.08+Math.random()*0.18});
+   }
+ }
+ function draw(t){
+   const ctx=canvasEl.getContext('2d');
+   ctx.clearRect(0,0,W,H);
+   for(const p of parts){
+     const dx=reduced?0:Math.sin(t*0.0006*p.sp+p.ph)*6;
+     const dy=reduced?0:Math.cos(t*0.0007*p.sp+p.ph)*6;
+     tri(ctx,p.bx+dx,p.by+dy,p.s,p.rot,p.c,p.al);
+   }
+   if(!reduced) requestAnimationFrame(draw);
+ }
+ build();
+ reduced ? draw(0) : requestAnimationFrame(draw);
+ addEventListener('resize',()=>{build(); if(reduced) draw(0);});
+}
+buildSwatch();
+buildBloom();
+document.querySelectorAll('.mini-bloom').forEach(buildMini);
+/* ============ ambient background field ============ */
+(function(){
+ const cv=document.getElementById('ambient');
+ let W,H,parts=[];
+ function build(){
+   ({w:W,h:H}=fitCanvas(cv));
+   parts=[];
+   const N = Math.floor(W*H/26000);
+   for(let i=0;i<N;i++){
+     parts.push({bx:Math.random()*W,by:Math.random()*H,s:1+Math.random()*2,
+                 c:PALETTE[(Math.random()*PALETTE.length)|0],ph:Math.random()*6.28,
+                 sp:0.2+Math.random()*0.4,rot:Math.random()*6.28,al:0.08+Math.random()*0.18});
+   }
+ }
+ function draw(t){
+   const ctx=cv.getContext('2d');
+   ctx.clearRect(0,0,W,H);
+   for(const p of parts){
+     const dx=reduced?0:Math.sin(t*0.0006*p.sp+p.ph)*6;
+     const dy=reduced?0:Math.cos(t*0.0007*p.sp+p.ph)*6;
+     tri(ctx,p.bx+dx,p.by+dy,p.s,p.rot,p.c,p.al);
+   }
+   if(!reduced) requestAnimationFrame(draw);
+ }
+ build();
+ reduced ? draw(0) : requestAnimationFrame(draw);
+ addEventListener('resize',()=>{build(); if(reduced) draw(0);});
+})();
+</script>
 </body>
 </html>
